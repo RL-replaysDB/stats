@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <title>STATS HUB - Season 17</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        html {
+            overflow-y: scroll;
+        }
+
+        body {
+            background: #f8fafc;
+            color: #0f172a;
+            font-family: 'Hiragino Kaku Gothic ProN', sans-serif;
+            min-height: 100vh;
+            font-size: 14px;
+        }
+
+        .sidebar {
+            background: #0f172a;
+            min-height: 100vh;
+            position: sticky;
+            top: 0;
+            padding: 25px 15px;
+        }
+
+        .nav-link-hub {
+            color: #94a3b8;
+            text-decoration: none;
+            padding: 12px 18px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            display: block;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 500;
+        }
+
+        .nav-link-hub:hover {
+            background: #1e293b;
+            color: white;
+        }
+
+        .nav-link-hub.active {
+            background: #2563eb;
+            color: white;
+            font-weight: bold;
+        }
+
+        .small-header {
+            font-size: 0.75rem;
+            color: #64748b;
+            font-weight: 800;
+            padding: 15px 15px 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .nav-link-back {
+            color: #64748b;
+            font-size: 0.85rem;
+            margin-top: 20px;
+            border-top: 1px solid #1e293b;
+            padding-top: 15px;
+            text-decoration: none;
+            display: block;
+        }
+
+        .glass-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chart-title {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #64748b;
+            text-align: center;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .chart-container-radar {
+            position: relative;
+            flex-grow: 1;
+            min-height: 350px;
+            width: 100%;
+        }
+
+        .chart-container-line {
+            position: relative;
+            height: 180px;
+            width: 100%;
+            margin-bottom: auto;
+        }
+
+        .stat-val {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #2563eb;
+            line-height: 1.2;
+        }
+
+        .stat-val-sub {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #64748b;
+            line-height: 1.2;
+        }
+
+        .badge-archetype {
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            border: 1px solid transparent;
+            display: inline-block;
+        }
+
+        .rank-gold {
+            background: #fffbeb;
+            color: #b45309;
+            border-color: #fde68a;
+        }
+
+        .rank-silver {
+            background: #f0f9ff;
+            color: #0369a1;
+            border-color: #bae6fd;
+        }
+
+        .rank-cat {
+            background: #fff7ed;
+            color: #c2410c;
+            border-color: #fdba74;
+        }
+
+        .rank-seed {
+            background: #f0fdf4;
+            color: #15803d;
+            border-color: #bbf7d0;
+        }
+
+        .rank-plain {
+            background: #f8fafc;
+            color: #475569;
+            border-color: #cbd5e1;
+        }
+
+        .rank-measuring {
+            background: #f1f5f9;
+            color: #94a3b8;
+            border-style: dashed;
+        }
+
+        .match-box {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+
+        .match-header {
+            background: #f8fafc;
+            padding: 10px 15px;
+            font-size: 0.8rem;
+            border-bottom: 1px solid #e2e8f0;
+            font-weight: bold;
+        }
+
+        .team-blue-head {
+            background: #2563eb !important;
+            color: white !important;
+        }
+
+        .team-orange-head {
+            background: #ea580c !important;
+            color: white !important;
+        }
+
+        .table-hub td {
+            font-size: 0.85rem;
+            text-align: center;
+            vertical-align: middle;
+            border: none;
+            padding: 6px 2px !important;
+        }
+
+        .col-name {
+            text-align: left !important;
+            padding-left: 15px !important;
+            font-weight: bold;
+            width: 35%;
+        }
+
+        .row-highlight {
+            background-color: #b0e0e6 !important;
+        }
+
+        .pill-name {
+            background: #e2e8f0;
+            color: #475569;
+            padding: 2px 10px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            margin-right: 4px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        /* --- チップUI用スタイル --- */
+        .chip-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .player-chip {
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: #e2e8f0;
+            color: #0f172a;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.12s;
+            user-select: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .player-chip:hover {
+            transform: translateY(-2px);
+            background: #cfe2ff;
+        }
+
+        .player-chip.active {
+            background: #2563eb;
+            color: white;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.12);
+        }
+
+        .chip-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .chip-count {
+            font-size: 0.9rem;
+            color: #475569;
+            margin-left: 6px;
+        }
+
+        .chip-toggle {
+            padding: 4px 8px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: white;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .chip-toggle.active {
+            background: #2563eb;
+            color: white;
+            border-color: transparent;
+        }
+
+        .chip-clear {
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            background: #fff;
+            cursor: pointer;
+        }
+
+        /* スマホ用レスポンシブ・レイアウト */
+        @media (max-width: 767.98px) {
+            .sidebar {
+                position: sticky;
+                top: 0;
+                z-index: 1000;
+                padding: 10px 15px !important;
+                display: flex;
+                flex-direction: row;
+                overflow-x: auto;
+                white-space: nowrap;
+                align-items: center;
+                min-height: auto;
+                border-bottom: 1px solid #334155;
+            }
+
+            .sidebar::-webkit-scrollbar {
+                display: none;
+            }
+
+            .sidebar .text-center,
+            .sidebar .small-header {
+                display: none !important;
+            }
+
+            .sidebar .nav-link-hub {
+                display: inline-block;
+                margin-bottom: 0;
+                margin-right: 8px;
+                padding: 8px 12px;
+                font-size: 0.9rem;
+            }
+
+            .sidebar .nav-link-back {
+                margin-top: 0 !important;
+                margin-left: auto;
+                padding: 8px 12px;
+                display: inline-block !important;
+                border-top: none;
+            }
+
+            .col-md-10 {
+                padding: 15px !important;
+            }
+
+            .chart-container-radar {
+                min-height: 250px !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid px-0">
+        <div class="row g-0">
+            <div class="col-md-2 sidebar">
+                <div class="text-center mb-5">
+                    <h4 class="text-white fw-bold mb-0">STATS HUB</h4>
+                    <div class="text-primary small fw-bold">STATS</div>
+                </div>
+                <div class="small-header">Mode: 3vs3</div>
+                <div id="btn-3vs3" class="nav-link-hub active" onclick="switchTab('3vs3', 'personal')">個人分析</div>
+                <div id="btn-comp3" class="nav-link-hub" onclick="switchTab('3vs3', 'compare')">プレイヤー比較</div>
+                <div id="btn-over3" class="nav-link-hub" onclick="switchTab('3vs3', 'ranking')">総合ランキング</div>
+                <div id="btn-team" class="nav-link-hub" onclick="switchTab('3vs3', 'team')">チーム別相性</div>
+                <div class="small-header">Mode: 2vs2</div>
+                <div id="btn-2vs2" class="nav-link-hub" onclick="switchTab('2vs2', 'personal')">個人分析</div>
+                <div id="btn-comp2" class="nav-link-hub" onclick="switchTab('2vs2', 'compare')">プレイヤー比較</div>
+                <div id="btn-over2" class="nav-link-hub" onclick="switchTab('2vs2', 'ranking')">総合ランキング</div>
+                <div class="small-header mt-3">Tools</div>
+                <div id="btn-draft" class="nav-link-hub fw-bold text-warning" onclick="switchTab('3vs3', 'draft')"
+                    style="background: rgba(245, 158, 11, 0.1);">👑 ドラフトシミュレーター <span class="badge bg-danger ms-1" style="font-size:0.65rem;">β版</span></div>
+                <a href="index.html" class="nav-link-back text-center mt-4 d-block">← ポータルページへ戻る</a>
+            </div>
+            <div class="col-md-10 p-3 p-xl-5">
+                <div id="section-personal">
+                    <div class="d-flex justify-content-between align-items-end mb-5">
+                        <h2 class="fw-bold mb-0">個人分析</h2>
+                        <select id="playerSelect" class="form-select w-auto fw-bold shadow-sm"
+                            onchange="renderPersonal()"></select>
+                    </div>
+                    <div class="row g-4 mb-5">
+                        <div class="col-lg-4 col-md-12">
+                            <div class="glass-card text-center justify-content-center" style="min-height: 400px;">
+                                <div id="archetypeArea" class="mb-3"></div>
+                                <h1 id="pName" class="fw-bold mb-4"
+                                    style="font-size: clamp(2rem, 3.5vw, 2.5rem); word-break: break-all;">-</h1>
+                                <div class="row mb-3">
+                                    <div class="col-6 border-end">
+                                        <div class="small text-muted mb-1">勝率</div>
+                                        <div id="pWinRate" class="stat-val">-</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="small text-muted mb-1">MVP</div>
+                                        <div id="pMVP" class="stat-val">-</div>
+                                    </div>
+                                </div>
+                                <div class="row border-top pt-3">
+                                    <div class="col-12">
+                                        <div class="small text-muted mb-1">累計試合数</div>
+                                        <div id="pTotalMatches" class="stat-val-sub">-</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4 col-md-12">
+                            <div class="glass-card">
+                                <div class="chart-title">STATS RADAR</div>
+                                <div class="chart-container-radar"><canvas id="radarChart"></canvas></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4 col-md-12">
+                            <div class="glass-card">
+                                <div class="chart-title">RECENT SCORE TREND</div>
+                                <div class="chart-container-line"><canvas id="lineChart"></canvas></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="matchLogs"></div>
+                </div>
+                <div id="section-compare" style="display:none;">
+                    <div class="row g-4">
+                        <div class="col-md-5">
+                            <select id="comp1Select" class="form-select mb-4 fw-bold"
+                                onchange="syncComparisonOptions('left')"></select>
+                            <div class="glass-card" id="compCard1"></div>
+                        </div>
+                        <div
+                            class="col-md-2 d-flex align-items-center justify-content-center opacity-25 fw-bold display-6">
+                            VS</div>
+                        <div class="col-md-5">
+                            <select id="comp2Select" class="form-select mb-4 fw-bold"
+                                onchange="syncComparisonOptions('right')"></select>
+                            <div class="glass-card" id="compCard2"></div>
+                        </div>
+                    </div>
+                </div>
+                <div id="section-table" style="display:none;">
+                    <div class="glass-card">
+                        <h4 id="tableTitle" class="fw-bold mb-4"></h4>
+
+                        <!-- === チップ選択UI（ここを変更） === -->
+                        <div id="teamFilterArea" style="display:none;" class="mb-3">
+                            <div id="teamPlayerChips" class="chip-container"></div>
+                            <div class="chip-controls">
+                                <div style="display:flex; gap:8px; align-items:center;">
+                                    <button id="modeAnd" class="chip-toggle active" title="AND（選択した全員を含む）">AND</button>
+                                    <button id="modeOr" class="chip-toggle" title="OR（選択したいずれかを含む）">OR</button>
+                                </div>
+                                <div style="margin-left:auto; display:flex; gap:8px; align-items:center;">
+                                    <div class="chip-count" id="chipCount">選択: 0</div>
+                                    <button id="clearChips" class="chip-clear">フィルタ解除</button>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- === /チップ選択UI === -->
+
+                        <table class="table table-hover">
+                            <thead id="tableHead" class="table-light"></thead>
+                            <tbody id="tableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div id="section-draft" style="display:none;">
+                    <div class="glass-card mb-4 border-warning">
+                        <h4 class="fw-bold mb-4">👑 ドラフト参加プレイヤー選択 <span class="badge bg-danger ms-2"
+                                style="font-size: 0.8rem; vertical-align: middle;">β版</span></h4>
+                        <div class="text-muted small mb-3">※4〜9名を選択してください。人数に合わせて最適な試合形式（2vs2 または
+                            3vs3）と休憩メンバーを自動で割り出し、実力差が最もなくなるようAIが編成します。</div>
+                        <div id="draftPlayerChips" class="chip-container mb-3 border p-3 rounded bg-light"></div>
+                        <div class="chip-controls border-top pt-3 d-flex align-items-center">
+                            <span class="chip-count fw-bold text-primary fs-5" id="draftCount">選択: 0名</span>
+                            <button class="btn btn-warning btn-sm ms-auto fw-bold px-4 shadow-sm text-dark"
+                                style="border-radius:10px; padding: 10px 20px;"
+                                onclick="generateDraft()">チームを自動編成する</button>
+                            <button class="btn btn-outline-secondary btn-sm ms-2" style="border-radius:10px;"
+                                onclick="clearDraft()">クリア</button>
+                        </div>
+                    </div>
+                    <div id="draftResultArea" class="row g-4" style="display:none;">
+                        <div class="col-md-6">
+                            <div class="glass-card shadow-sm" style="border: 2px solid #2563eb;">
+                                <h5 class="fw-bold text-center mb-0 py-2" style="color: #2563eb; background:#eff6ff;">🟦
+                                    TEAM BLUE</h5>
+                                <div class="text-center small text-muted mb-3 mt-2" id="blueMMR"></div>
+                                <table class="w-100 table-hub">
+                                    <tbody id="blueMembers"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="glass-card shadow-sm" style="border: 2px solid #ea580c;">
+                                <h5 class="fw-bold text-center mb-0 py-2" style="color: #ea580c; background:#fff7ed;">🟧
+                                    TEAM ORANGE</h5>
+                                <div class="text-center small text-muted mb-3 mt-2" id="orangeMMR"></div>
+                                <table class="w-100 table-hub">
+                                    <tbody id="orangeMembers"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="col-12 text-center mt-2 fw-bold fs-5 px-3 py-2 rounded shadow-sm bg-white"
+                            style="color: #64748b; border: 1px dashed #cbd5e1" id="draftInfo"></div>
+                        <div class="col-12 text-center mt-3 p-3 rounded" style="background:#f1f5f9; display:none;"
+                            id="draftRestArea">
+                            <h6 class="fw-bold text-muted mb-1">☕ 休憩（観戦）メンバー</h6>
+                            <span class="fs-5 fw-bold text-dark" id="restMembers"></span>
+                        </div>
+                        <div class="col-12 text-center mt-4" id="draftCommitArea" style="display:none;">
+                            <button class="btn btn-success fw-bold px-5 py-3 shadow"
+                                style="border-radius: 12px; font-size:1.1rem; background: linear-gradient(45deg, #10b981, #059669); border:none;"
+                                onclick="commitDraft()" id="btnCommitDraft">✅ この編成で試合を開始する（ローテーション記録）</button>
+                            <div class="text-muted small mt-2 fw-bold">
+                                ※クリックすると、出場メンバーの「連闘回数」が＋1され、休憩メンバーの回数は「待機(0)」にリセットされます。</div>
+                            <button class="btn btn-outline-danger btn-sm mt-3" onclick="resetDraftHistory()">🔄
+                                全員のローテーション履歴を強制リセット</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const data = {"stats": {"2vs2": {"player": {"Player05": {"total": 2, "wins": 2, "mvp": 0, "goals": 3, "saves": 2, "assists": 3, "total_score": 1052, "recent_scores": [614, 438], "avg_goals": 1.5, "avg_saves": 1.0, "avg_assists": 1.5, "win_rate": 100.0, "avg_score": 526.0, "graph_goals": 46.9, "graph_saves": 40.0, "graph_assists": 93.8}, "Player09": {"total": 2, "wins": 1, "mvp": 1, "goals": 5, "saves": 3, "assists": 1, "total_score": 1270, "recent_scores": [769, 501], "avg_goals": 2.5, "avg_saves": 1.5, "avg_assists": 0.5, "win_rate": 50.0, "avg_score": 635.0, "graph_goals": 78.1, "graph_saves": 60.0, "graph_assists": 31.2}, "Player08": {"total": 5, "wins": 3, "mvp": 3, "goals": 13, "saves": 7, "assists": 5, "total_score": 3290, "recent_scores": [714, 789, 398, 522, 867], "avg_goals": 2.6, "avg_saves": 1.4, "avg_assists": 1.0, "win_rate": 60.0, "avg_score": 658.0, "graph_goals": 81.2, "graph_saves": 56.0, "graph_assists": 62.5}, "Player03": {"total": 2, "wins": 0, "mvp": 0, "goals": 2, "saves": 5, "assists": 3, "total_score": 1036, "recent_scores": [628, 408], "avg_goals": 1.0, "avg_saves": 2.5, "avg_assists": 1.5, "win_rate": 0.0, "avg_score": 518.0, "graph_goals": 31.2, "graph_saves": 100, "graph_assists": 93.8}, "Player11": {"total": 3, "wins": 2, "mvp": 1, "goals": 7, "saves": 5, "assists": 3, "total_score": 1699, "recent_scores": [886, 361, 452], "avg_goals": 2.33, "avg_saves": 1.67, "avg_assists": 1.0, "win_rate": 66.7, "avg_score": 566.0, "graph_goals": 72.8, "graph_saves": 66.8, "graph_assists": 62.5}, "Player15": {"total": 3, "wins": 0, "mvp": 0, "goals": 2, "saves": 2, "assists": 3, "total_score": 921, "recent_scores": [222, 194, 505], "avg_goals": 0.67, "avg_saves": 0.67, "avg_assists": 1.0, "win_rate": 0.0, "avg_score": 307.0, "graph_goals": 20.9, "graph_saves": 26.8, "graph_assists": 62.5}, "Player01": {"total": 3, "wins": 2, "mvp": 0, "goals": 7, "saves": 2, "assists": 4, "total_score": 1764, "recent_scores": [573, 442, 749], "avg_goals": 2.33, "avg_saves": 0.67, "avg_assists": 1.33, "win_rate": 66.7, "avg_score": 588.0, "graph_goals": 72.8, "graph_saves": 26.8, "graph_assists": 83.1}}, "team": {"Player05 | Player09": {"matches": 1, "wins": 1, "mvps": {"Player09": 1}}, "Player03 | Player08": {"matches": 1, "wins": 0, "mvps": {}}, "Player03 | Player09": {"matches": 1, "wins": 0, "mvps": {}}, "Player05 | Player08": {"matches": 1, "wins": 1, "mvps": {"Player08": 1}}, "Player08 | Player15": {"matches": 1, "wins": 0, "mvps": {}}, "Player01 | Player11": {"matches": 1, "wins": 1, "mvps": {"Player11": 1}}, "Player11 | Player15": {"matches": 1, "wins": 0, "mvps": {}}, "Player01 | Player08": {"matches": 1, "wins": 1, "mvps": {"Player08": 1}}, "Player01 | Player15": {"matches": 1, "wins": 0, "mvps": {}}, "Player08 | Player11": {"matches": 1, "wins": 1, "mvps": {"Player08": 1}}}}, "3vs3": {"player": {"Player11": {"total": 17, "wins": 6, "mvp": 1, "goals": 11, "saves": 12, "assists": 8, "total_score": 3942, "recent_scores": [256, 64, 218, 308, 132, 239, 507, 220, 242, 336], "avg_goals": 0.65, "avg_saves": 0.71, "avg_assists": 0.47, "win_rate": 35.3, "avg_score": 232.0, "graph_goals": 28.3, "graph_saves": 41.8, "graph_assists": 33.6}, "Player08": {"total": 17, "wins": 14, "mvp": 3, "goals": 22, "saves": 16, "assists": 17, "total_score": 7323, "recent_scores": [487, 260, 541, 310, 406, 313, 244, 657, 291, 491], "avg_goals": 1.29, "avg_saves": 0.94, "avg_assists": 1.0, "win_rate": 82.4, "avg_score": 431.0, "graph_goals": 56.1, "graph_saves": 55.3, "graph_assists": 71.4}, "Player09": {"total": 17, "wins": 8, "mvp": 3, "goals": 11, "saves": 17, "assists": 10, "total_score": 5740, "recent_scores": [452, 238, 260, 248, 299, 174, 455, 488, 457, 218], "avg_goals": 0.65, "avg_saves": 1.0, "avg_assists": 0.59, "win_rate": 47.1, "avg_score": 338.0, "graph_goals": 28.3, "graph_saves": 58.8, "graph_assists": 42.1}, "Player05": {"total": 6, "wins": 3, "mvp": 1, "goals": 6, "saves": 8, "assists": 3, "total_score": 2274, "recent_scores": [216, 549, 259, 486, 218, 546], "avg_goals": 1.0, "avg_saves": 1.33, "avg_assists": 0.5, "win_rate": 50.0, "avg_score": 379.0, "graph_goals": 43.5, "graph_saves": 78.2, "graph_assists": 35.7}, "Player12": {"total": 17, "wins": 9, "mvp": 8, "goals": 22, "saves": 18, "assists": 21, "total_score": 8164, "recent_scores": [416, 570, 254, 360, 456, 418, 495, 752, 388, 468], "avg_goals": 1.29, "avg_saves": 1.06, "avg_assists": 1.24, "win_rate": 52.9, "avg_score": 480.0, "graph_goals": 56.1, "graph_saves": 62.4, "graph_assists": 88.6}, "Player13": {"total": 8, "wins": 3, "mvp": 0, "goals": 4, "saves": 4, "assists": 6, "total_score": 1657, "recent_scores": [122, 228, 561, 224, 82, 134, 32, 274], "avg_goals": 0.5, "avg_saves": 0.5, "avg_assists": 0.75, "win_rate": 37.5, "avg_score": 207.0, "graph_goals": 21.7, "graph_saves": 29.4, "graph_assists": 53.6}, "Player15": {"total": 16, "wins": 8, "mvp": 0, "goals": 8, "saves": 7, "assists": 8, "total_score": 3591, "recent_scores": [136, 310, 218, 144, 142, 210, 251, 376, 326, 128], "avg_goals": 0.5, "avg_saves": 0.44, "avg_assists": 0.5, "win_rate": 50.0, "avg_score": 224.0, "graph_goals": 21.7, "graph_saves": 25.9, "graph_assists": 35.7}, "Player03": {"total": 12, "wins": 3, "mvp": 3, "goals": 12, "saves": 15, "assists": 4, "total_score": 3852, "recent_scores": [336, 160, 514, 214, 343, 380, 258, 104, 396, 367], "avg_goals": 1.0, "avg_saves": 1.25, "avg_assists": 0.33, "win_rate": 25.0, "avg_score": 321.0, "graph_goals": 43.5, "graph_saves": 73.5, "graph_assists": 23.6}, "Player02": {"total": 10, "wins": 6, "mvp": 1, "goals": 9, "saves": 7, "assists": 2, "total_score": 2536, "recent_scores": [134, 382, 312, 76, 238, 280, 294, 104, 438, 278], "avg_goals": 0.9, "avg_saves": 0.7, "avg_assists": 0.2, "win_rate": 60.0, "avg_score": 254.0, "graph_goals": 39.1, "graph_saves": 41.2, "graph_assists": 14.3}}, "team": {"Player05 | Player08 | Player12": {"matches": 1, "wins": 1, "mvps": {"Player12": 1}}, "Player09 | Player11 | Player13": {"matches": 1, "wins": 0, "mvps": {}}, "Player05 | Player08 | Player15": {"matches": 1, "wins": 1, "mvps": {}}, "Player11 | Player12 | Player13": {"matches": 2, "wins": 0, "mvps": {"Player12": 1}}, "Player08 | Player09 | Player13": {"matches": 2, "wins": 2, "mvps": {"Player09": 1}}, "Player11 | Player12 | Player15": {"matches": 1, "wins": 0, "mvps": {"Player12": 1}}, "Player05 | Player09 | Player15": {"matches": 1, "wins": 0, "mvps": {}}, "Player08 | Player12 | Player13": {"matches": 1, "wins": 1, "mvps": {"Player12": 1}}, "Player03 | Player05 | Player11": {"matches": 1, "wins": 0, "mvps": {}}, "Player08 | Player12 | Player15": {"matches": 3, "wins": 3, "mvps": {"Player08": 2, "Player12": 1}}, "Player05 | Player11 | Player13": {"matches": 1, "wins": 0, "mvps": {}}, "Player03 | Player09 | Player15": {"matches": 2, "wins": 1, "mvps": {"Player03": 1}}, "Player03 | Player11 | Player12": {"matches": 1, "wins": 0, "mvps": {}}, "Player05 | Player08 | Player09": {"matches": 1, "wins": 1, "mvps": {"Player05": 1}}, "Player12 | Player13 | Player15": {"matches": 1, "wins": 0, "mvps": {}}, "Player09 | Player11 | Player15": {"matches": 1, "wins": 1, "mvps": {"Player09": 1}}, "Player02 | Player03 | Player08": {"matches": 1, "wins": 0, "mvps": {}}, "Player02 | Player03 | Player09": {"matches": 2, "wins": 1, "mvps": {"Player03": 1}}, "Player03 | Player09 | Player11": {"matches": 2, "wins": 0, "mvps": {}}, "Player02 | Player08 | Player11": {"matches": 2, "wins": 2, "mvps": {"Player02": 1}}, "Player03 | Player12 | Player15": {"matches": 2, "wins": 0, "mvps": {"Player03": 1}}, "Player02 | Player09 | Player15": {"matches": 1, "wins": 0, "mvps": {}}, "Player03 | Player08 | Player12": {"matches": 1, "wins": 1, "mvps": {"Player12": 1}}, "Player08 | Player09 | Player11": {"matches": 1, "wins": 0, "mvps": {}}, "Player02 | Player12 | Player15": {"matches": 1, "wins": 1, "mvps": {"Player12": 1}}, "Player02 | Player09 | Player11": {"matches": 1, "wins": 1, "mvps": {"Player11": 1}}, "Player08 | Player11 | Player12": {"matches": 1, "wins": 1, "mvps": {"Player12": 1}}, "Player08 | Player09 | Player15": {"matches": 2, "wins": 1, "mvps": {"Player09": 1, "Player08": 1}}, "Player02 | Player11 | Player12": {"matches": 2, "wins": 1, "mvps": {}}}}}, "overall": {"2vs2": [{"name": "Player05", "total": 2, "win_rate": 100.0, "mvp": 0}, {"name": "Player11", "total": 3, "win_rate": 66.7, "mvp": 1}, {"name": "Player01", "total": 3, "win_rate": 66.7, "mvp": 0}, {"name": "Player08", "total": 5, "win_rate": 60.0, "mvp": 3}, {"name": "Player09", "total": 2, "win_rate": 50.0, "mvp": 1}, {"name": "Player15", "total": 3, "win_rate": 0.0, "mvp": 0}, {"name": "Player03", "total": 2, "win_rate": 0.0, "mvp": 0}], "3vs3": [{"name": "Player08", "total": 17, "win_rate": 82.4, "mvp": 3}, {"name": "Player02", "total": 10, "win_rate": 60.0, "mvp": 1}, {"name": "Player12", "total": 17, "win_rate": 52.9, "mvp": 8}, {"name": "Player15", "total": 16, "win_rate": 50.0, "mvp": 0}, {"name": "Player05", "total": 6, "win_rate": 50.0, "mvp": 1}, {"name": "Player09", "total": 17, "win_rate": 47.1, "mvp": 3}, {"name": "Player13", "total": 8, "win_rate": 37.5, "mvp": 0}, {"name": "Player11", "total": 17, "win_rate": 35.3, "mvp": 1}, {"name": "Player03", "total": 12, "win_rate": 25.0, "mvp": 3}]}, "team_stats": {"2vs2": [{"members": "Player05 | Player09", "matches": 1, "win_rate": 100.0, "ace": "Player09"}, {"members": "Player05 | Player08", "matches": 1, "win_rate": 100.0, "ace": "Player08"}, {"members": "Player01 | Player11", "matches": 1, "win_rate": 100.0, "ace": "Player11"}, {"members": "Player01 | Player08", "matches": 1, "win_rate": 100.0, "ace": "Player08"}, {"members": "Player08 | Player11", "matches": 1, "win_rate": 100.0, "ace": "Player08"}, {"members": "Player03 | Player08", "matches": 1, "win_rate": 0.0, "ace": "なし"}, {"members": "Player03 | Player09", "matches": 1, "win_rate": 0.0, "ace": "なし"}, {"members": "Player08 | Player15", "matches": 1, "win_rate": 0.0, "ace": "なし"}, {"members": "Player11 | Player15", "matches": 1, "win_rate": 0.0, "ace": "なし"}, {"members": "Player01 | Player15", "matches": 1, "win_rate": 0.0, "ace": "なし"}], "3vs3": [{"members": "Player08 | Player12 | Player15", "matches": 3, "win_rate": 100.0, "ace": "Player08"}, {"members": "Player08 | Player09 | Player13", "matches": 2, "win_rate": 100.0, "ace": "Player09"}, {"members": "Player02 | Player08 | Player11", "matches": 2, "win_rate": 100.0, "ace": "Player02"}, {"members": "Player05 | Player08 | Player12", "matches": 1, "win_rate": 100.0, "ace": "Player12"}, {"members": "Player05 | Player08 | Player15", "matches": 1, "win_rate": 100.0, "ace": "なし"}, {"members": "Player08 | Player12 | Player13", "matches": 1, "win_rate": 100.0, "ace": "Player12"}, {"members": "Player05 | Player08 | Player09", "matches": 1, "win_rate": 100.0, "ace": "Player05"}, {"members": "Player09 | Player11 | Player15", "matches": 1, "win_rate": 100.0, "ace": "Player09"}, {"members": "Player03 | Player08 | Player12", "matches": 1, "win_rate": 100.0, "ace": "Player12"}, {"members": "Player02 | Player12 | Player15", "matches": 1, "win_rate": 100.0, "ace": "Player12"}, {"members": "Player02 | Player09 | Player11", "matches": 1, "win_rate": 100.0, "ace": "Player11"}, {"members": "Player08 | Player11 | Player12", "matches": 1, "win_rate": 100.0, "ace": "Player12"}, {"members": "Player03 | Player09 | Player15", "matches": 2, "win_rate": 50.0, "ace": "Player03"}, {"members": "Player02 | Player03 | Player09", "matches": 2, "win_rate": 50.0, "ace": "Player03"}, {"members": "Player08 | Player09 | Player15", "matches": 2, "win_rate": 50.0, "ace": "Player09"}, {"members": "Player02 | Player11 | Player12", "matches": 2, "win_rate": 50.0, "ace": "なし"}, {"members": "Player11 | Player12 | Player13", "matches": 2, "win_rate": 0.0, "ace": "Player12"}, {"members": "Player03 | Player09 | Player11", "matches": 2, "win_rate": 0.0, "ace": "なし"}, {"members": "Player03 | Player12 | Player15", "matches": 2, "win_rate": 0.0, "ace": "Player03"}, {"members": "Player09 | Player11 | Player13", "matches": 1, "win_rate": 0.0, "ace": "なし"}, {"members": "Player11 | Player12 | Player15", "matches": 1, "win_rate": 0.0, "ace": "Player12"}, {"members": "Player05 | Player09 | Player15", "matches": 1, "win_rate": 0.0, "ace": "なし"}, {"members": "Player03 | Player05 | Player11", "matches": 1, "win_rate": 0.0, "ace": "なし"}, {"members": "Player05 | Player11 | Player13", "matches": 1, "win_rate": 0.0, "ace": "なし"}, {"members": "Player03 | Player11 | Player12", "matches": 1, "win_rate": 0.0, "ace": "なし"}, {"members": "Player12 | Player13 | Player15", "matches": 1, "win_rate": 0.0, "ace": "なし"}, {"members": "Player02 | Player03 | Player08", "matches": 1, "win_rate": 0.0, "ace": "なし"}, {"members": "Player02 | Player09 | Player15", "matches": 1, "win_rate": 0.0, "ace": "なし"}, {"members": "Player08 | Player09 | Player11", "matches": 1, "win_rate": 0.0, "ace": "なし"}]}, "match_details": [{"id": "fc881902-6079-4a17-a903-c5413e600121.replay", "mode": "2vs2", "players": ["Player01", "Player15", "Player08", "Player11"], "date": "2000-01-01 07-13-17", "b_score": 5, "o_score": 6, "blue": [{"Name": "Player01", "Score": 749, "Goals": 4, "Assists": 0, "Saves": 0}, {"Name": "Player15", "Score": 505, "Goals": 1, "Assists": 3, "Saves": 1}], "orange": [{"Name": "Player08", "Score": 867, "Goals": 5, "Assists": 1, "Saves": 0}, {"Name": "Player11", "Score": 452, "Goals": 1, "Assists": 3, "Saves": 0}]}, {"id": "5464ef6e-4703-4fcf-ba4c-7d96817209aa.replay", "mode": "2vs2", "players": ["Player11", "Player15", "Player01", "Player08"], "date": "2000-01-02 14-26-34", "b_score": 1, "o_score": 4, "blue": [{"Name": "Player11", "Score": 361, "Goals": 1, "Assists": 0, "Saves": 2}, {"Name": "Player15", "Score": 194, "Goals": 0, "Assists": 0, "Saves": 1}], "orange": [{"Name": "Player08", "Score": 522, "Goals": 2, "Assists": 1, "Saves": 1}, {"Name": "Player01", "Score": 442, "Goals": 2, "Assists": 1, "Saves": 0}]}, {"id": "97991e58-3381-4feb-bca9-5eae2d95d7be.replay", "mode": "2vs2", "players": ["Player08", "Player15", "Player01", "Player11"], "date": "2000-01-03 21-39-51", "b_score": 2, "o_score": 6, "blue": [{"Name": "Player08", "Score": 398, "Goals": 1, "Assists": 1, "Saves": 1}, {"Name": "Player15", "Score": 222, "Goals": 1, "Assists": 0, "Saves": 0}], "orange": [{"Name": "Player11", "Score": 886, "Goals": 5, "Assists": 0, "Saves": 3}, {"Name": "Player01", "Score": 573, "Goals": 1, "Assists": 3, "Saves": 2}]}, {"id": "cb3221f7-8b13-4d44-a33b-013c84dacdad.replay", "mode": "3vs3", "players": ["Player08", "Player09", "Player15", "Player02", "Player11", "Player12"], "date": "2000-01-04 04-52-08", "b_score": 1, "o_score": 3, "blue": [{"Name": "Player08", "Score": 491, "Goals": 0, "Assists": 1, "Saves": 3}, {"Name": "Player09", "Score": 218, "Goals": 1, "Assists": 0, "Saves": 0}, {"Name": "Player15", "Score": 128, "Goals": 0, "Assists": 0, "Saves": 0}], "orange": [{"Name": "Player12", "Score": 468, "Goals": 0, "Assists": 3, "Saves": 1}, {"Name": "Player11", "Score": 336, "Goals": 2, "Assists": 0, "Saves": 0}, {"Name": "Player02", "Score": 278, "Goals": 1, "Assists": 0, "Saves": 0}]}, {"id": "898e595c-cc8f-4073-a03b-a26f23d47f95.replay", "mode": "3vs3", "players": ["Player08", "Player09", "Player15", "Player02", "Player11", "Player12"], "date": "2000-01-05 11-05-25", "b_score": 3, "o_score": 2, "blue": [{"Name": "Player09", "Score": 457, "Goals": 2, "Assists": 0, "Saves": 0}, {"Name": "Player15", "Score": 326, "Goals": 1, "Assists": 2, "Saves": 0}, {"Name": "Player08", "Score": 291, "Goals": 0, "Assists": 1, "Saves": 2}], "orange": [{"Name": "Player02", "Score": 438, "Goals": 1, "Assists": 0, "Saves": 3}, {"Name": "Player12", "Score": 388, "Goals": 0, "Assists": 2, "Saves": 1}, {"Name": "Player11", "Score": 242, "Goals": 1, "Assists": 0, "Saves": 2}]}, {"id": "86127448-0d78-4de9-bb94-680340576a9d.replay", "mode": "3vs3", "players": ["Player02", "Player03", "Player09", "Player08", "Player11", "Player12"], "date": "2000-01-06 18-18-42", "b_score": 2, "o_score": 8, "blue": [{"Name": "Player09", "Score": 488, "Goals": 1, "Assists": 1, "Saves": 3}, {"Name": "Player03", "Score": 367, "Goals": 1, "Assists": 1, "Saves": 2}, {"Name": "Player02", "Score": 104, "Goals": 0, "Assists": 0, "Saves": 0}], "orange": [{"Name": "Player12", "Score": 752, "Goals": 3, "Assists": 3, "Saves": 0}, {"Name": "Player08", "Score": 657, "Goals": 4, "Assists": 0, "Saves": 1}, {"Name": "Player11", "Score": 220, "Goals": 1, "Assists": 1, "Saves": 0}]}, {"id": "93fb1b93-c1ea-4ae0-a150-a9cf7a1e38e3.replay", "mode": "3vs3", "players": ["Player02", "Player09", "Player11", "Player03", "Player12", "Player15"], "date": "2000-01-07 01-31-59", "b_score": 5, "o_score": 4, "blue": [{"Name": "Player11", "Score": 507, "Goals": 3, "Assists": 0, "Saves": 1}, {"Name": "Player09", "Score": 455, "Goals": 1, "Assists": 2, "Saves": 2}, {"Name": "Player02", "Score": 294, "Goals": 1, "Assists": 0, "Saves": 2}], "orange": [{"Name": "Player12", "Score": 495, "Goals": 1, "Assists": 1, "Saves": 3}, {"Name": "Player03", "Score": 396, "Goals": 2, "Assists": 1, "Saves": 0}, {"Name": "Player15", "Score": 376, "Goals": 1, "Assists": 2, "Saves": 0}]}, {"id": "dcc948bf-a820-4d4d-a69d-cf15c71cabed.replay", "mode": "3vs3", "players": ["Player03", "Player09", "Player15", "Player02", "Player08", "Player11"], "date": "2000-01-08 08-44-16", "b_score": 0, "o_score": 1, "blue": [{"Name": "Player15", "Score": 251, "Goals": 0, "Assists": 0, "Saves": 1}, {"Name": "Player09", "Score": 174, "Goals": 0, "Assists": 0, "Saves": 0}, {"Name": "Player03", "Score": 104, "Goals": 0, "Assists": 0, "Saves": 0}], "orange": [{"Name": "Player02", "Score": 280, "Goals": 1, "Assists": 0, "Saves": 0}, {"Name": "Player08", "Score": 244, "Goals": 0, "Assists": 1, "Saves": 0}, {"Name": "Player11", "Score": 239, "Goals": 0, "Assists": 0, "Saves": 2}]}, {"id": "80a7dd2b-e57f-4322-9610-da6cc1f7843b.replay", "mode": "3vs3", "players": ["Player08", "Player09", "Player11", "Player02", "Player12", "Player15"], "date": "2000-01-09 15-57-33", "b_score": 1, "o_score": 2, "blue": [{"Name": "Player08", "Score": 313, "Goals": 0, "Assists": 0, "Saves": 1}, {"Name": "Player09", "Score": 299, "Goals": 1, "Assists": 0, "Saves": 1}, {"Name": "Player11", "Score": 132, "Goals": 0, "Assists": 1, "Saves": 0}], "orange": [{"Name": "Player12", "Score": 418, "Goals": 1, "Assists": 0, "Saves": 1}, {"Name": "Player02", "Score": 238, "Goals": 1, "Assists": 0, "Saves": 1}, {"Name": "Player15", "Score": 210, "Goals": 0, "Assists": 1, "Saves": 2}]}, {"id": "46f5d1f4-5e81-4b5a-817b-7bb46f1a1791.replay", "mode": "3vs3", "players": ["Player02", "Player09", "Player15", "Player03", "Player08", "Player12"], "date": "2000-01-10 22-10-50", "b_score": 0, "o_score": 4, "blue": [{"Name": "Player09", "Score": 248, "Goals": 0, "Assists": 0, "Saves": 1}, {"Name": "Player15", "Score": 142, "Goals": 0, "Assists": 0, "Saves": 1}, {"Name": "Player02", "Score": 76, "Goals": 0, "Assists": 0, "Saves": 0}], "orange": [{"Name": "Player12", "Score": 456, "Goals": 2, "Assists": 0, "Saves": 1}, {"Name": "Player08", "Score": 406, "Goals": 1, "Assists": 2, "Saves": 0}, {"Name": "Player03", "Score": 258, "Goals": 1, "Assists": 1, "Saves": 0}]}, {"id": "1b6e6405-48f5-4725-b0e2-3008be3cb8c0.replay", "mode": "3vs3", "players": ["Player02", "Player08", "Player11", "Player03", "Player12", "Player15"], "date": "2000-01-11 05-23-07", "b_score": 4, "o_score": 3, "blue": [{"Name": "Player02", "Score": 312, "Goals": 2, "Assists": 1, "Saves": 0}, {"Name": "Player08", "Score": 310, "Goals": 1, "Assists": 1, "Saves": 0}, {"Name": "Player11", "Score": 308, "Goals": 1, "Assists": 0, "Saves": 1}], "orange": [{"Name": "Player03", "Score": 380, "Goals": 2, "Assists": 0, "Saves": 1}, {"Name": "Player12", "Score": 360, "Goals": 1, "Assists": 1, "Saves": 0}, {"Name": "Player15", "Score": 144, "Goals": 0, "Assists": 1, "Saves": 0}]}, {"id": "058d863d-aa5f-4216-8002-decfcb4e5931.replay", "mode": "3vs3", "players": ["Player03", "Player09", "Player11", "Player08", "Player12", "Player15"], "date": "2000-01-12 12-36-24", "b_score": 0, "o_score": 3, "blue": [{"Name": "Player03", "Score": 343, "Goals": 0, "Assists": 0, "Saves": 3}, {"Name": "Player09", "Score": 260, "Goals": 0, "Assists": 0, "Saves": 1}, {"Name": "Player11", "Score": 218, "Goals": 0, "Assists": 0, "Saves": 2}], "orange": [{"Name": "Player08", "Score": 541, "Goals": 3, "Assists": 0, "Saves": 0}, {"Name": "Player12", "Score": 254, "Goals": 0, "Assists": 2, "Saves": 0}, {"Name": "Player15", "Score": 218, "Goals": 0, "Assists": 1, "Saves": 0}]}, {"id": "ecbc9c73-8f89-4668-8419-0e8a47d2f0f6.replay", "mode": "3vs3", "players": ["Player03", "Player09", "Player11", "Player08", "Player12", "Player15"], "date": "2000-01-13 19-49-41", "b_score": 0, "o_score": 4, "blue": [{"Name": "Player09", "Score": 238, "Goals": 0, "Assists": 0, "Saves": 2}, {"Name": "Player03", "Score": 214, "Goals": 0, "Assists": 0, "Saves": 1}, {"Name": "Player11", "Score": 64, "Goals": 0, "Assists": 0, "Saves": 0}], "orange": [{"Name": "Player12", "Score": 570, "Goals": 2, "Assists": 1, "Saves": 1}, {"Name": "Player15", "Score": 310, "Goals": 1, "Assists": 1, "Saves": 0}, {"Name": "Player08", "Score": 260, "Goals": 1, "Assists": 1, "Saves": 0}]}, {"id": "d7f5a74d-39ef-42df-b226-7bed6e2bf922.replay", "mode": "3vs3", "players": ["Player02", "Player03", "Player09", "Player11", "Player12", "Player13"], "date": "2000-01-14 02-02-58", "b_score": 4, "o_score": 3, "blue": [{"Name": "Player03", "Score": 514, "Goals": 2, "Assists": 0, "Saves": 3}, {"Name": "Player09", "Score": 452, "Goals": 0, "Assists": 3, "Saves": 1}, {"Name": "Player02", "Score": 382, "Goals": 2, "Assists": 1, "Saves": 0}], "orange": [{"Name": "Player12", "Score": 416, "Goals": 0, "Assists": 2, "Saves": 2}, {"Name": "Player13", "Score": 274, "Goals": 2, "Assists": 0, "Saves": 0}, {"Name": "Player11", "Score": 256, "Goals": 1, "Assists": 1, "Saves": 0}]}, {"id": "8d75a01e-af02-4513-8090-717997fa3b03.replay", "mode": "3vs3", "players": ["Player09", "Player11", "Player15", "Player02", "Player03", "Player08"], "date": "2000-01-15 09-15-15", "b_score": 3, "o_score": 2, "blue": [{"Name": "Player09", "Score": 506, "Goals": 1, "Assists": 2, "Saves": 0}, {"Name": "Player11", "Score": 388, "Goals": 2, "Assists": 1, "Saves": 0}, {"Name": "Player15", "Score": 136, "Goals": 0, "Assists": 0, "Saves": 1}], "orange": [{"Name": "Player08", "Score": 487, "Goals": 2, "Assists": 0, "Saves": 1}, {"Name": "Player03", "Score": 160, "Goals": 0, "Assists": 0, "Saves": 1}, {"Name": "Player02", "Score": 134, "Goals": 0, "Assists": 0, "Saves": 1}]}, {"id": "8c2fcee7-0548-4629-8b82-6421d6cec7db.replay", "mode": "3vs3", "players": ["Player05", "Player08", "Player09", "Player12", "Player13", "Player15"], "date": "2000-01-16 16-28-32", "b_score": 4, "o_score": 2, "blue": [{"Name": "Player05", "Score": 546, "Goals": 2, "Assists": 2, "Saves": 1}, {"Name": "Player09", "Score": 385, "Goals": 1, "Assists": 0, "Saves": 2}, {"Name": "Player08", "Score": 318, "Goals": 1, "Assists": 2, "Saves": 0}], "orange": [{"Name": "Player12", "Score": 464, "Goals": 1, "Assists": 1, "Saves": 2}, {"Name": "Player15", "Score": 306, "Goals": 1, "Assists": 0, "Saves": 1}, {"Name": "Player13", "Score": 32, "Goals": 0, "Assists": 0, "Saves": 0}]}, {"id": "890c612c-34e5-4aa8-a3a7-512c9b0ae44e.replay", "mode": "3vs3", "players": ["Player08", "Player09", "Player13", "Player03", "Player11", "Player12"], "date": "2000-01-17 23-41-49", "b_score": 3, "o_score": 1, "blue": [{"Name": "Player09", "Score": 425, "Goals": 2, "Assists": 0, "Saves": 1}, {"Name": "Player08", "Score": 316, "Goals": 1, "Assists": 1, "Saves": 0}, {"Name": "Player13", "Score": 134, "Goals": 0, "Assists": 1, "Saves": 0}], "orange": [{"Name": "Player03", "Score": 336, "Goals": 1, "Assists": 0, "Saves": 1}, {"Name": "Player11", "Score": 124, "Goals": 0, "Assists": 1, "Saves": 0}, {"Name": "Player12", "Score": 114, "Goals": 0, "Assists": 0, "Saves": 0}]}, {"id": "0c18c135-a5e9-4788-bc5b-ade22dec8ec2.replay", "mode": "3vs3", "players": ["Player05", "Player11", "Player13", "Player03", "Player09", "Player15"], "date": "2000-01-18 06-54-06", "b_score": 0, "o_score": 5, "blue": [{"Name": "Player05", "Score": 218, "Goals": 0, "Assists": 0, "Saves": 1}, {"Name": "Player11", "Score": 169, "Goals": 0, "Assists": 0, "Saves": 1}, {"Name": "Player13", "Score": 82, "Goals": 0, "Assists": 0, "Saves": 0}], "orange": [{"Name": "Player03", "Score": 575, "Goals": 3, "Assists": 1, "Saves": 1}, {"Name": "Player15", "Score": 314, "Goals": 2, "Assists": 0, "Saves": 0}, {"Name": "Player09", "Score": 260, "Goals": 0, "Assists": 2, "Saves": 0}]}, {"id": "2024-12-09_f35907e3-7b9f-4e08-8970-aaee918d459c.replay", "mode": "3vs3", "players": ["Player03", "Player05", "Player11", "Player08", "Player12", "Player15"], "date": "2000-01-19 13-07-23", "b_score": 0, "o_score": 3, "blue": [{"Name": "Player05", "Score": 486, "Goals": 0, "Assists": 0, "Saves": 4}, {"Name": "Player03", "Score": 205, "Goals": 0, "Assists": 0, "Saves": 2}, {"Name": "Player11", "Score": 122, "Goals": 0, "Assists": 0, "Saves": 1}], "orange": [{"Name": "Player08", "Score": 605, "Goals": 2, "Assists": 0, "Saves": 3}, {"Name": "Player12", "Score": 446, "Goals": 1, "Assists": 1, "Saves": 1}, {"Name": "Player15", "Score": 84, "Goals": 0, "Assists": 0, "Saves": 0}]}, {"id": "1c8e5522-bb39-4e21-84fc-38bf260666ef.replay", "mode": "3vs3", "players": ["Player05", "Player09", "Player15", "Player08", "Player12", "Player13"], "date": "2000-01-20 20-20-40", "b_score": 0, "o_score": 4, "blue": [{"Name": "Player05", "Score": 259, "Goals": 0, "Assists": 0, "Saves": 1}, {"Name": "Player09", "Score": 156, "Goals": 0, "Assists": 0, "Saves": 0}, {"Name": "Player15", "Score": 66, "Goals": 0, "Assists": 0, "Saves": 0}], "orange": [{"Name": "Player12", "Score": 626, "Goals": 2, "Assists": 2, "Saves": 1}, {"Name": "Player08", "Score": 553, "Goals": 2, "Assists": 0, "Saves": 3}, {"Name": "Player13", "Score": 224, "Goals": 0, "Assists": 2, "Saves": 1}]}, {"id": "da2c2ec8-0758-4334-ba14-d6976a6cbd4a.replay", "mode": "3vs3", "players": ["Player08", "Player09", "Player13", "Player11", "Player12", "Player15"], "date": "2000-01-21 03-33-57", "b_score": 4, "o_score": 3, "blue": [{"Name": "Player08", "Score": 653, "Goals": 1, "Assists": 3, "Saves": 1}, {"Name": "Player13", "Score": 561, "Goals": 2, "Assists": 1, "Saves": 2}, {"Name": "Player09", "Score": 461, "Goals": 1, "Assists": 0, "Saves": 2}], "orange": [{"Name": "Player12", "Score": 658, "Goals": 2, "Assists": 0, "Saves": 2}, {"Name": "Player15", "Score": 332, "Goals": 1, "Assists": 0, "Saves": 1}, {"Name": "Player11", "Score": 296, "Goals": 0, "Assists": 2, "Saves": 1}]}, {"id": "76813220-4531-4dbf-b252-cb673c0d7326.replay", "mode": "3vs3", "players": ["Player05", "Player08", "Player15", "Player11", "Player12", "Player13"], "date": "2000-01-22 10-46-14", "b_score": 5, "o_score": 4, "blue": [{"Name": "Player05", "Score": 549, "Goals": 3, "Assists": 1, "Saves": 0}, {"Name": "Player08", "Score": 346, "Goals": 1, "Assists": 2, "Saves": 0}, {"Name": "Player15", "Score": 248, "Goals": 1, "Assists": 0, "Saves": 0}], "orange": [{"Name": "Player12", "Score": 669, "Goals": 4, "Assists": 0, "Saves": 2}, {"Name": "Player13", "Score": 228, "Goals": 0, "Assists": 2, "Saves": 0}, {"Name": "Player11", "Score": 112, "Goals": 0, "Assists": 1, "Saves": 0}]}, {"id": "ccc18316-db11-41c8-83bf-397b12c9c928.replay", "mode": "3vs3", "players": ["Player05", "Player08", "Player12", "Player09", "Player11", "Player13"], "date": "2000-01-23 17-59-31", "b_score": 5, "o_score": 0, "blue": [{"Name": "Player12", "Score": 610, "Goals": 2, "Assists": 2, "Saves": 0}, {"Name": "Player08", "Score": 532, "Goals": 2, "Assists": 2, "Saves": 1}, {"Name": "Player05", "Score": 216, "Goals": 1, "Assists": 0, "Saves": 1}], "orange": [{"Name": "Player09", "Score": 258, "Goals": 0, "Assists": 0, "Saves": 1}, {"Name": "Player11", "Score": 209, "Goals": 0, "Assists": 0, "Saves": 1}, {"Name": "Player13", "Score": 122, "Goals": 0, "Assists": 0, "Saves": 1}]}, {"id": "452ec279-f4d6-48f8-b42a-07001f412aed.replay", "mode": "2vs2", "players": ["Player03", "Player09", "Player05", "Player08"], "date": "2000-01-24 00-12-48", "b_score": 1, "o_score": 4, "blue": [{"Name": "Player09", "Score": 501, "Goals": 1, "Assists": 0, "Saves": 3}, {"Name": "Player03", "Score": 408, "Goals": 0, "Assists": 1, "Saves": 3}], "orange": [{"Name": "Player08", "Score": 789, "Goals": 3, "Assists": 1, "Saves": 3}, {"Name": "Player05", "Score": 438, "Goals": 1, "Assists": 1, "Saves": 2}]}, {"id": "fc1318eb-6660-49e0-b3a2-74d37dfdb4cb.replay", "mode": "2vs2", "players": ["Player05", "Player09", "Player03", "Player08"], "date": "2000-01-25 07-25-05", "b_score": 6, "o_score": 4, "blue": [{"Name": "Player09", "Score": 769, "Goals": 4, "Assists": 1, "Saves": 0}, {"Name": "Player05", "Score": 614, "Goals": 2, "Assists": 2, "Saves": 0}], "orange": [{"Name": "Player08", "Score": 714, "Goals": 2, "Assists": 1, "Saves": 2}, {"Name": "Player03", "Score": 628, "Goals": 2, "Assists": 2, "Saves": 2}]}], "all_players": ["Player01", "Player02", "Player03", "Player05", "Player08", "Player09", "Player11", "Player12", "Player13", "Player15"], "is_all_time": false, "total_seasons": 6};
+        let currentMode = '3vs3', radar, line;
+
+        function getArchetype(p, mode) {
+            if (data.is_all_time) return null;
+            if (!p || p.total === 0) return { title: "データなし", rank: "rank-plain" };
+            const is3v = (mode === '3vs3');
+            const minMatches = is3v ? 15 : 10;
+            if (p.total < minMatches) return { title: `🛠️ 測定中 (${p.total}/${minMatches})`, rank: "rank-measuring" };
+            const criteria = { legendWinRate: is3v ? 55 : 58, keeperSaves: is3v ? 1.3 : 1.6, strikerGoals: is3v ? 1.4 : 2.2, mvpRate: is3v ? 0.4 : 0.55, assistRate: is3v ? 0.8 : 0.6 };
+            if (p.total >= 100) {
+                if (p.win_rate >= criteria.legendWinRate) return { title: "🏛️ 伝説のレジェンド", rank: "rank-gold" };
+                if (p.avg_saves >= criteria.keeperSaves) return { title: "🛡️ 不動の門番", rank: "rank-gold" };
+                return { title: "🏛️ クランの重鎮", rank: "rank-gold" };
+            }
+            const mvpRate = p.mvp / p.total;
+            if (p.avg_goals > criteria.strikerGoals && mvpRate > criteria.mvpRate) return { title: "👑 エースストライカー", rank: "rank-gold" };
+            if (mvpRate > criteria.mvpRate + 0.05) return { title: "🏆 MVPマシン", rank: "rank-gold" };
+            if (p.avg_goals > criteria.strikerGoals - 0.1) return { title: "⚽ 点取り屋", rank: "rank-silver" };
+            if (p.avg_saves > criteria.keeperSaves - 0.1) return { title: "🥅 鉄壁の守護神", rank: "rank-silver" };
+            if (p.avg_assists > criteria.assistRate) return { title: "🪄 チャンスメーカー", rank: "rank-silver" };
+            if (p.win_rate > (criteria.legendWinRate + 3) && mvpRate < 0.15) return { title: "🐾 勝利の招き猫", rank: "rank-cat" };
+            if (p.win_rate < 40) return { title: "🌱 伸び代の塊", rank: "rank-seed" };
+            return { title: "⚔️ オールラウンダー", rank: "rank-silver" };
+        }
+
+        function renderPersonal() {
+            const name = document.getElementById('playerSelect').value;
+            const p = data.stats[currentMode].player[name] || { total: 0, win_rate: 0, mvp: 0, recent_scores: [], avg_goals: 0, avg_saves: 0, avg_assists: 0, graph_goals: 0, graph_saves: 0, graph_assists: 0 };
+            const arc = getArchetype(p, currentMode);
+            document.getElementById('pName').innerText = name;
+            document.getElementById('pWinRate').innerText = p.total > 0 ? p.win_rate + "%" : "-";
+            document.getElementById('pMVP').innerText = p.total > 0 ? p.mvp : "-";
+            document.getElementById('pTotalMatches').innerText = p.total + " 試合";
+            if (arc) { document.getElementById('archetypeArea').innerHTML = `<span class="badge-archetype ${arc.rank}">${arc.title}</span>`; document.getElementById('archetypeArea').style.display = 'block'; }
+            else { document.getElementById('archetypeArea').style.display = 'none'; }
+
+            radar.data.datasets[0].data = [
+                p.graph_goals || 0,
+                p.graph_saves || 0,
+                p.graph_assists || 0,
+                Math.min((p.mvp / Math.max(p.total, 1)) * 100, 100),
+                // All Time時は「(合計試合数 / 総シーズン数) * 0.8」、通常時はそのまま計算
+                data.is_all_time ?
+                    Math.min((p.total / (data.total_seasons || 1)) * 0.8, 100) :
+                    Math.min(p.total * 0.8, 100)
+            ];
+            radar.update();
+            line.data.datasets[0].data = p.recent_scores.length ? p.recent_scores : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+            line.update();
+            const logs = data.match_details.filter(m => m.mode === currentMode && m.players.includes(name)).slice(0, 10);
+
+            document.getElementById('matchLogs').innerHTML = logs.length ? logs.map(m => {
+                let dateStr = "不明";
+                if (m.date) {
+                    try {
+                        const parts = m.date.match(/\d+/g);
+                        if (parts && parts.length >= 5) {
+                            const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2], parts[3], parts[4]));
+                            d.setUTCHours(d.getUTCHours() + 9);
+
+                            const y = d.getUTCFullYear();
+                            const mon = ('0' + (d.getUTCMonth() + 1)).slice(-2);
+                            const day = ('0' + d.getUTCDate()).slice(-2);
+                            const hh = ('0' + d.getUTCHours()).slice(-2);
+                            const mm = ('0' + d.getUTCMinutes()).slice(-2);
+                            dateStr = `${y}-${mon}-${day} ${hh}:${mm}`;
+                        }
+                    } catch (e) { dateStr = m.date; }
+                }
+
+                return `
+                <div class="match-box shadow-sm">
+                    <div class="match-header d-flex justify-content-between">
+                        <span>📅 ${dateStr} (JST)</span>
+                        <span>ID: ${m.id}</span>
+                    </div>
+                    <table class="w-100 table-hub">
+                        <tr class="team-blue-head"><td class="col-name">BLUE (${m.b_score})</td><td>PTS</td><td>G</td><td>A</td><td>S</td></tr>
+                        ${m.blue.map(pl => `<tr class="${pl.Name === name ? 'row-highlight' : ''}"><td class="col-name">${pl.Name}</td><td>${pl.Score}</td><td>${pl.Goals}</td><td>${pl.Assists}</td><td>${pl.Saves}</td></tr>`).join('')}
+                        <tr class="team-orange-head"><td class="col-name">ORANGE (${m.o_score})</td><td>PTS</td><td>G</td><td>A</td><td>S</td></tr>
+                        ${m.orange.map(pl => `<tr class="${pl.Name === name ? 'row-highlight' : ''}"><td class="col-name">${pl.Name}</td><td>${pl.Score}</td><td>${pl.Goals}</td><td>${pl.Assists}</td><td>${pl.Saves}</td></tr>`).join('')}
+                    </table>
+                </div>`;
+            }).join('') : '<p class="text-center text-muted p-5">試合データがありません</p>';
+        }
+
+        function syncComparisonOptions(source) {
+            const s1 = document.getElementById('comp1Select');
+            const s2 = document.getElementById('comp2Select');
+            const val1 = s1.value;
+            const val2 = s2.value;
+            if (source === 'left') {
+                const currentRight = val2;
+                s2.innerHTML = data.all_players.filter(p => p !== val1).map(p => `<option value="${p}" ${p === currentRight ? 'selected' : ''}>${p}</option>`).join('');
+            } else {
+                const currentLeft = val1;
+                s1.innerHTML = data.all_players.filter(p => p !== val2).map(p => `<option value="${p}" ${p === currentLeft ? 'selected' : ''}>${p}</option>`).join('');
+            }
+            updateComparison();
+        }
+
+        function updateComparison() {
+            const n1 = document.getElementById('comp1Select').value;
+            const n2 = document.getElementById('comp2Select').value;
+            const renderC = (name) => {
+                const p = data.stats[currentMode].player[name] || { total: 0, win_rate: 0, avg_goals: 0, avg_saves: 0, avg_assists: 0 };
+                const arc = getArchetype(p, currentMode);
+                return `<h4>${name}</h4>${arc ? `<div class="mb-3"><span class="badge-archetype ${arc.rank}">${arc.title}</span></div>` : ''}
+                <div class="d-flex justify-content-between mb-1 small fw-bold"><span>勝率</span><span>${p.win_rate}%</span></div>
+                <div class="progress mb-3" style="height:6px;"><div class="progress-bar" style="width:${p.win_rate}%"></div></div>
+                <div class="border-bottom py-2 d-flex justify-content-between"><span>平均得点</span><b>${p.avg_goals}</b></div>
+                <div class="border-bottom py-2 d-flex justify-content-between"><span>平均アシスト</span><b>${p.avg_assists}</b></div>
+                <div class="border-bottom py-2 d-flex justify-content-between"><span>平均セーブ</span><b>${p.avg_saves}</b></div>
+                <div class="py-2 d-flex justify-content-between"><span>試合数</span><b>${p.total}</b></div>`;
+            };
+            document.getElementById('compCard1').innerHTML = renderC(n1);
+            document.getElementById('compCard2').innerHTML = renderC(n2);
+        }
+
+        function renderRanking(m) {
+            document.getElementById('tableTitle').innerText = "総合勝率ランキング (" + m + ")";
+            document.getElementById('tableHead').innerHTML = "<tr><th>プレイヤー</th><th>試合</th><th>勝率</th><th>MVP</th></tr>";
+            document.getElementById('tableBody').innerHTML = data.overall[m].map(o => `<tr><td class="fw-bold">${o.name}</td><td>${o.total}</td><td class="text-primary fw-bold">${o.win_rate}%</td><td>${o.mvp}回</td></tr>`).join('');
+        }
+
+        /* ==========================
+           チップ選択（複数）ロジック
+           ========================== */
+        const pSel = document.getElementById('playerSelect'),
+            c1 = document.getElementById('comp1Select'),
+            c2 = document.getElementById('comp2Select'),
+            chipArea = document.getElementById('teamPlayerChips');
+
+        let selectedPlayers = []; // 選択中のプレイヤー配列
+        let filterMode = 'AND';   // 'AND' または 'OR'
+
+        // チップの生成と初期化
+        function buildChips() {
+            if (!chipArea) return;
+            chipArea.innerHTML = '';
+            data.all_players.forEach(p => {
+                const chip = document.createElement('span');
+                chip.className = 'player-chip';
+                chip.innerText = p;
+                chip.dataset.name = p;
+
+                chip.addEventListener('click', () => {
+                    togglePlayerSelection(p, chip);
+                });
+
+                chipArea.appendChild(chip);
+            });
+            updateChipCount();
+        }
+
+        function togglePlayerSelection(playerName, chipEl) {
+            if (selectedPlayers.includes(playerName)) {
+                selectedPlayers = selectedPlayers.filter(x => x !== playerName);
+                chipEl.classList.remove('active');
+            } else {
+                selectedPlayers.push(playerName);
+                chipEl.classList.add('active');
+            }
+            updateChipCount();
+            renderTeam();
+        }
+
+        function clearSelections() {
+            selectedPlayers = [];
+            chipArea.querySelectorAll('.player-chip.active').forEach(c => c.classList.remove('active'));
+            updateChipCount();
+            renderTeam();
+        }
+
+        function updateChipCount() {
+            const el = document.getElementById('chipCount');
+            if (!el) return;
+            el.innerText = `選択: ${selectedPlayers.length}`;
+        }
+
+        // AND/OR 切替ボタン
+        document.addEventListener('click', (e) => {
+            // mode buttons
+            if (e.target && e.target.id === 'modeAnd') {
+                filterMode = 'AND';
+                document.getElementById('modeAnd').classList.add('active');
+                document.getElementById('modeOr').classList.remove('active');
+                renderTeam();
+            }
+            if (e.target && e.target.id === 'modeOr') {
+                filterMode = 'OR';
+                document.getElementById('modeOr').classList.add('active');
+                document.getElementById('modeAnd').classList.remove('active');
+                renderTeam();
+            }
+            if (e.target && e.target.id === 'clearChips') {
+                clearSelections();
+            }
+        });
+
+        // renderTeam の差し替え（チップ選択対応）
+        function renderTeam() {
+
+            document.getElementById('tableTitle').innerText = currentMode + " チーム別相性";
+
+            document.getElementById('tableHead').innerHTML =
+                "<tr><th>構成メンバー</th><th>試合</th><th>勝率</th><th>最多MVP</th></tr>";
+
+            const all = data.team_stats[currentMode] || [];
+
+            const filtered = all.filter(t => {
+                if (selectedPlayers.length === 0) return true;
+
+                const members = t.members.split(' | ').map(s => s.trim());
+
+                if (filterMode === 'AND') {
+                    // 全員を含む
+                    return selectedPlayers.every(p => members.includes(p));
+                } else {
+                    // OR: いずれか含む
+                    return selectedPlayers.some(p => members.includes(p));
+                }
+            });
+
+            document.getElementById('tableBody').innerHTML = filtered.map(t => `
+                <tr>
+                    <td class="text-start ps-3">${t.members.split(' | ').map(n => `<span class="pill-name">${n}</span>`).join('')}</td>
+                    <td>${t.matches}</td>
+                    <td class="text-primary fw-bold">${t.win_rate}%</td>
+                    <td>${t.ace}</td>
+                </tr>
+            `).join('') || '<tr><td colspan="4" class="text-center text-muted p-3">該当するチームがありません</td></tr>';
+        }
+
+        /* ==========================
+           ドラフトシミュレーターロジック
+           ========================== */
+        let draftSelected = [];
+        let playHistory = JSON.parse(localStorage.getItem('rl_draft_history') || '{}');
+        let currentDraftMatch = null;
+
+        function buildDraftChips() {
+            const area = document.getElementById('draftPlayerChips');
+            if (!area) return;
+            area.innerHTML = '';
+            data.all_players.forEach(p => {
+                const chip = document.createElement('span');
+                const streak = playHistory[p] || 0;
+                const streakHtml = streak > 0 ? `<span style="font-size:0.75em; color:#ea580c; margin-left:4px; font-weight:bold;">連${streak}</span>` : `<span style="font-size:0.75em; color:#2563eb; margin-left:4px; font-weight:bold;">待機</span>`;
+
+                chip.className = 'player-chip shadow-sm';
+                chip.innerHTML = `${p} ${streakHtml}`;
+                chip.dataset.name = p;
+
+                if (draftSelected.includes(p)) {
+                    chip.classList.add('active');
+                }
+
+                chip.addEventListener('click', () => {
+                    if (draftSelected.includes(p)) {
+                        draftSelected = draftSelected.filter(x => x !== p);
+                        chip.classList.remove('active');
+                    } else {
+                        draftSelected.push(p);
+                        chip.classList.add('active');
+                    }
+                    document.getElementById('draftCount').innerText = `選択: ${draftSelected.length}名`;
+                    document.getElementById('draftCommitArea').style.display = 'none';
+                });
+                area.appendChild(chip);
+            });
+        }
+
+        function clearDraft() {
+            draftSelected = [];
+            document.querySelectorAll('#draftPlayerChips .player-chip.active').forEach(c => c.classList.remove('active'));
+            document.getElementById('draftCount').innerText = '選択: 0名';
+            document.getElementById('draftResultArea').style.display = 'none';
+            document.getElementById('draftCommitArea').style.display = 'none';
+        }
+
+        function resetDraftHistory() {
+            if (confirm("全員の連続プレイ履歴をリセットしてよろしいですか？")) {
+                playHistory = {};
+                localStorage.setItem('rl_draft_history', JSON.stringify(playHistory));
+                buildDraftChips();
+                alert("履歴をリセットしました。");
+            }
+        }
+
+        function commitDraft() {
+            if (!currentDraftMatch) return;
+            currentDraftMatch.teamA.forEach(p => { playHistory[p] = (playHistory[p] || 0) + 1; });
+            currentDraftMatch.teamB.forEach(p => { playHistory[p] = (playHistory[p] || 0) + 1; });
+            if (currentDraftMatch.rest) {
+                currentDraftMatch.rest.forEach(p => { playHistory[p] = 0; });
+            }
+            localStorage.setItem('rl_draft_history', JSON.stringify(playHistory));
+            alert('✅ 試合開始！メンバーのローテーション履歴を保存しました。');
+            buildDraftChips();
+            document.getElementById('btnCommitDraft').style.display = 'none';
+        }
+
+        function getPlayerMMR(name) {
+            let p3 = data.stats['3vs3']?.player[name];
+            let p2 = data.stats['2vs2']?.player[name];
+
+            let baseMMR = 1000;
+            let matches3v3 = p3 ? p3.total : 0;
+            let matches2v2 = p2 ? p2.total : 0;
+
+            if (p3) {
+                // 3vs3の戦績をメインとする
+                baseMMR = (p3.win_rate * 10) + p3.avg_score;
+            } else if (p2) {
+                // 2vs2のみの場合、スコアがインフレしやすいためデバフ（例:スコア0.85掛け）を加えて3vs3勢とバランスを取る
+                baseMMR = (p2.win_rate * 10) + (p2.avg_score * 0.85);
+            }
+
+            // 新ボーナス規定：必要な試合数をこなして真の実力を証明したプレイヤーへの特典加算
+            let bonus = 0;
+            if (matches3v3 >= 15) bonus += 20; // 3v3を15試合以上こなしていれば+20点
+            if (matches2v2 >= 10) bonus += 20; // 2v2を10試合以上こなしていれば+20点
+
+            baseMMR += bonus;
+
+            return baseMMR;
+        }
+
+        function getCombinations(arr, size) {
+            const result = [];
+            function combine(current, start) {
+                if (current.length === size) {
+                    result.push([...current]);
+                    return;
+                }
+                for (let i = start; i < arr.length; i++) {
+                    current.push(arr[i]);
+                    combine(current, i + 1);
+                    current.pop();
+                }
+            }
+            combine([], 0);
+            return result;
+        }
+
+        function generateDraft() {
+            const len = draftSelected.length;
+            let teamSize = 0;
+            let restingCount = 0;
+
+            if (len < 4) {
+                alert('編成エラー：4名以上のプレイヤーを選択してください。');
+                return;
+            } else if (len === 4 || len === 5) {
+                teamSize = 2;
+                restingCount = len - 4;
+            } else if (len >= 6 && len <= 9) {
+                teamSize = 3;
+                restingCount = len - 6;
+            } else {
+                alert('編成エラー：現在4〜9名までの編成に対応しています。');
+                return;
+            }
+
+            // ▼ キューシステム（ローテーション）絶対優先の処理
+            let candidates = [...draftSelected];
+            // 連続プレイ回数（streak）が多い順に並べる（降順）
+            // 同数の場合は Math.random() でシャッフルして不公平をなくす
+            candidates.sort((a, b) => {
+                let countA = playHistory[a] || 0;
+                let countB = playHistory[b] || 0;
+                if (countA !== countB) return countB - countA;
+                return Math.random() - 0.5;
+            });
+
+            // 最も長く連続プレイしている上位 N 名を確定で休憩に回す（途中参加者＝0回は優先的に試合に出す）
+            const restGroup = candidates.slice(0, restingCount);
+
+            // 休憩メンバーを除外した中で、最も実力差が出ないチーム分けの組み合わせ群を作成する
+            const activePlayers = draftSelected.filter(p => !restGroup.includes(p));
+            const teamACombs = getCombinations(activePlayers, teamSize);
+            const limit = teamACombs.length / 2;
+            let groupBestMatches = [];
+
+            for (let i = 0; i < limit; i++) {
+                const teamA = teamACombs[i];
+                const teamB = activePlayers.filter(p => !teamA.includes(p));
+
+                let mmrA = teamA.reduce((sum, p) => sum + getPlayerMMR(p), 0);
+                let mmrB = teamB.reduce((sum, p) => sum + getPlayerMMR(p), 0);
+
+                groupBestMatches.push({
+                    teamA: teamA, teamB: teamB, rest: restGroup,
+                    mmrA: Math.round(mmrA), mmrB: Math.round(mmrB),
+                    diff: Math.abs(mmrA - mmrB)
+                });
+            }
+
+            // 実力差が少ない順に並べる
+            groupBestMatches.sort((a, b) => a.diff - b.diff);
+
+            // ▼ 完全固定化を防ぐ修正点 ▼
+            // 今までは「1点でも実力差が少ないトップ1（絶対解）」だけで選出していたため、残りの6名が決まると毎回同じチーム分けになっていました。
+            // そこで「実力差がある程度均等な上位3パターン」を確保し、その中からランダムでチーム決定するように修正しました。
+            const bests = groupBestMatches.slice(0, Math.min(3, groupBestMatches.length));
+            const selectedMatch = bests[Math.floor(Math.random() * bests.length)];
+
+            currentDraftMatch = selectedMatch;
+            renderDraftResult(selectedMatch, teamSize);
+        }
+
+        function renderDraftResult(match, teamSize) {
+            document.getElementById('draftResultArea').style.display = 'flex';
+            document.getElementById('blueMMR').innerText = `チーム合計レート: ${match.mmrA} pt`;
+            document.getElementById('orangeMMR').innerText = `チーム合計レート: ${match.mmrB} pt`;
+
+            const renderPlayerRow = (name) => {
+                let p = data.stats['3vs3']?.player[name] || data.stats['2vs2']?.player[name] || { win_rate: 0, avg_score: 0 };
+                const mmr = Math.round((p.win_rate * 10) + p.avg_score) || 1000;
+                return `<tr><td class="col-name fs-6 py-3 border-bottom">${name}</td><td class="text-end pe-3 fw-bold text-muted border-bottom">${mmr}</td></tr>`;
+            };
+
+            document.getElementById('blueMembers').innerHTML = match.teamA.map(renderPlayerRow).join('');
+            document.getElementById('orangeMembers').innerHTML = match.teamB.map(renderPlayerRow).join('');
+
+            const restArea = document.getElementById('draftRestArea');
+            if (match.rest && match.rest.length > 0) {
+                document.getElementById('restMembers').innerText = match.rest.join(' , ');
+                restArea.style.display = 'block';
+            } else {
+                restArea.style.display = 'none';
+            }
+
+            const diffInfo = match.diff === 0 ? "完璧な均等チームです！" : `チーム間のレート差: わずか ${match.diff} pt`;
+            document.getElementById('draftInfo').innerText = `💡 ${teamSize}v${teamSize} 構成 | ${diffInfo}（上位候補からランダム選出）`;
+
+            document.getElementById('draftCommitArea').style.display = 'block';
+            document.getElementById('btnCommitDraft').style.display = 'inline-block';
+        }
+
+        /* ==========================
+           既存のタブ切替・チャート初期化等
+           ========================== */
+
+        function switchTab(mode, type) {
+            currentMode = mode;
+            document.querySelectorAll('.nav-link-hub').forEach(el => el.classList.remove('active'));
+            const btnId = (mode === '3vs3' ? (type === 'personal' ? 'btn-3vs3' : type === 'compare' ? 'btn-comp3' : type === 'ranking' ? 'btn-over3' : type === 'draft' ? 'btn-draft' : 'btn-team') : (type === 'personal' ? 'btn-2vs2' : type === 'compare' ? 'btn-comp2' : 'btn-over2'));
+            if (document.getElementById(btnId)) document.getElementById(btnId).classList.add('active');
+            if (type === 'draft') {
+                document.getElementById('section-personal').style.display = 'none';
+                document.getElementById('section-compare').style.display = 'none';
+                document.getElementById('section-table').style.display = 'none';
+                document.getElementById('teamFilterArea').style.display = 'none';
+                document.getElementById('section-draft').style.display = 'block';
+                return;
+            }
+            if (document.getElementById('section-draft')) document.getElementById('section-draft').style.display = 'none';
+            document.getElementById('section-personal').style.display = (type === 'personal') ? 'block' : 'none';
+            document.getElementById('section-compare').style.display = (type === 'compare') ? 'block' : 'none';
+            document.getElementById('section-table').style.display = (type === 'ranking' || type === 'team') ? 'block' : 'none';
+            document.getElementById('teamFilterArea').style.display = (type === 'team') ? 'block' : 'none';
+            if (type === 'personal') renderPersonal();
+            else if (type === 'ranking') renderRanking(mode);
+            else if (type === 'team') renderTeam();
+            else if (type === 'compare') syncComparisonOptions('left');
+        }
+
+        const commonOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } };
+        radar = new Chart(document.getElementById('radarChart'), { type: 'radar', data: { labels: ['得点', '守備', '連携', 'MVP率', '試合数'], datasets: [{ backgroundColor: 'rgba(37, 99, 235, 0.1)', borderColor: '#2563eb', borderWidth: 2, data: [0, 0, 0, 0, 0] }] }, options: { ...commonOptions, scales: { r: { beginAtZero: true, max: 100, ticks: { display: false } } } } });
+        line = new Chart(document.getElementById('lineChart'), { type: 'line', data: { labels: ['10前', '9前', '8前', '7前', '6前', '5前', '4前', '3前', '2前', '最新'], datasets: [{ borderColor: '#2563eb', tension: 0.4, data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], fill: true, backgroundColor: 'rgba(37, 99, 235, 0.05)' }] }, options: { ...commonOptions, scales: { y: { display: false }, x: { grid: { display: false } } } } });
+
+        // 初期化（セレクト／チップ）
+        function initUI() {
+            // セレクト要素にプレイヤーを流し込む
+            if (pSel) pSel.innerHTML = '';
+            if (c1) c1.innerHTML = '';
+            if (c2) c2.innerHTML = '';
+            (data.all_players || []).forEach(p => {
+                const o = `<option value="${p}">${p}</option>`;
+                if (pSel) pSel.innerHTML += o;
+                if (c1) c1.innerHTML += o;
+                if (c2) c2.innerHTML += o;
+            });
+
+            // コンペア初期選択（差分があれば）
+            if (c1 && c2 && data.all_players.length > 1) { c1.selectedIndex = 0; c2.selectedIndex = 1; syncComparisonOptions('left'); }
+
+            // チップ群の構築
+            buildChips();
+            if (typeof buildDraftChips === 'function') buildDraftChips();
+
+            // 新シーズン以外（過去シーズンやAll-Time）ではドラフト機能を非表示にする
+            // data.is_latest_season は outputs.py 側から渡されます
+            if (typeof data.is_latest_season !== 'undefined' && !data.is_latest_season) {
+                const btnDraft = document.getElementById('btn-draft');
+                if (btnDraft) btnDraft.style.display = 'none';
+            }
+
+            // 初期タブ
+            switchTab('3vs3', 'personal');
+        }
+
+        // 先に初期化
+        initUI();
+
+    </script>
+</body>
+
+</html>

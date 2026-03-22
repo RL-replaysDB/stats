@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STATS HUB - Stats Portal</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+    body { background: #0f172a; color: white; font-family: 'Hiragino Kaku Gothic ProN', sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; margin: 0; }
+    .portal-card { background: #1e293b; border: 1px solid #334155; border-radius: 24px; padding: 40px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3); width: 90%; max-width: 500px; }
+    .season-link { display: flex; align-items: center; justify-content: space-between; background: #2563eb; color: white; text-decoration: none; padding: 18px 25px; border-radius: 16px; margin-bottom: 12px; transition: 0.3s; font-weight: bold; font-size: 1.1rem; }
+    .season-link:hover { background: #3b82f6; transform: translateY(-3px); color: white; }
+    .season-link.archived { background: #334155; border: 1px solid #475569; font-size: 1rem; }
+    .season-link.all-time { background: linear-gradient(45deg, #4f46e5, #9333ea); }
+    .badge-live { background: #ef4444; color: white; font-size: 0.7rem; padding: 3px 8px; border-radius: 4px; animation: blink 1.5s infinite; }
+    @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+    .uppercase { letter-spacing: 0.1em; }
+</style></head>
+<body><div class="portal-card text-center">
+    <h1 class="fw-bold mb-2">STATS HUB</h1><p class="text-secondary mb-5">Rocket League Stats Archive</p>
+    <a href="index_Season_22.html" class="season-link"><span>Season 22</span><span class="badge-live">LIVE</span></a>
+    <a href="index_All_Time.html" class="season-link all-time"><span>All Time Stats</span></a>
+    <div class="text-start text-secondary small fw-bold mt-5 mb-3 uppercase">ARCHIVES</div>
+    <a href="index_Season_21.html" class="season-link archived"><span>Season 21</span></a><a href="index_Season_19.html" class="season-link archived"><span>Season 19</span></a><a href="index_Season_17.html" class="season-link archived"><span>Season 17</span></a><a href="index_Season_16.html" class="season-link archived"><span>Season 16</span></a><a href="index_Season_15.html" class="season-link archived"><span>Season 15</span></a>
+</div></body></html>
